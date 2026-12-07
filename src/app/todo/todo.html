@@ -1,0 +1,71 @@
+<mat-toolbar color="primary">
+  <mat-icon>checklist</mat-icon>
+  <span class="title">Todo list</span>
+</mat-toolbar>
+
+<main>
+  <mat-card>
+    <mat-card-content>
+      <div class="add-row">
+        <mat-form-field appearance="outline" class="grow">
+          <mat-label>What needs doing?</mat-label>
+          <input matInput [formControl]="newTodo" (keydown.enter)="add()" />
+        </mat-form-field>
+        <button mat-flat-button (click)="add()" [disabled]="newTodo.invalid">
+          <mat-icon>add</mat-icon>
+          Add task
+        </button>
+      </div>
+
+      <mat-button-toggle-group
+        [value]="filter()"
+        (change)="filter.set($event.value)"
+        aria-label="Filter tasks"
+      >
+        <mat-button-toggle value="all">All</mat-button-toggle>
+        <mat-button-toggle value="active">Active</mat-button-toggle>
+        <mat-button-toggle value="done">Done</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      @if (visible().length === 0) {
+        <p class="empty">
+          {{
+            todos().length === 0
+              ? 'No tasks yet. Add your task'
+              : 'No tasks match this filter'
+          }}
+        </p>
+      } @else {
+        <mat-list>
+          @for (todo of visible(); track todo.id) {
+            <mat-list-item>
+              <mat-checkbox
+                matListItemTitle
+                [checked]="todo.done"
+                (change)="toggle(todo.id)"
+                [class.done]="todo.done"
+              >
+                {{ todo.title }}
+              </mat-checkbox>
+              <button
+                matListItemMeta
+                mat-icon-button
+                (click)="remove(todo.id)"
+                [attr.aria-label]="'Delete ' + todo.title"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-list-item>
+          }
+        </mat-list>
+      }
+    </mat-card-content>
+
+    <mat-card-actions class="footer">
+      <span>{{ remaining() }} left</span>
+      <button mat-button (click)="clearDone()" [disabled]="remaining() === todos().length">
+        Clear completed
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</main>
